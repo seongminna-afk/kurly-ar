@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Kurly 창원센터 AR 길안내</title>
+<style>
+  :root{--purple:#5f0080;--green:#2ecc71;--red:#ff4d4f}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:#111;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden}
+  video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#222}
+  #start{position:fixed;inset:0;z-index:50;background:linear-gradient(160deg,#2a4aa8,#5f0080);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;gap:16px}
+  #start h1{margin:0;font-size:26px;line-height:1.3}
+  #start p{margin:0;opacity:.9;line-height:1.5}
+  button{font:inherit;border:0;border-radius:14px;padding:14px 22px;background:#fff;color:var(--purple);font-weight:700;font-size:17px}
+  button.sub{background:rgba(255,255,255,.2);color:#fff;font-size:14px;padding:10px 14px}
+  #hud{position:fixed;inset:0;display:none;z-index:10}
+  #top{position:absolute;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 12px) 16px 14px;background:linear-gradient(#000a,#0000)}
+  #stepno{font-size:13px;opacity:.85}
+  #title{font-size:22px;font-weight:800;margin-top:2px}
+  #desc{font-size:15px;margin-top:4px;opacity:.95}
+  #scene{position:absolute;left:0;right:0;top:38%;height:42%;perspective:520px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+  #ground{transform-style:preserve-3d;transform:rotateX(62deg)}
+  #arrow{width:150px;height:200px;transition:transform .08s linear;filter:drop-shadow(0 0 14px rgba(0,0,0,.6))}
+  #arrow svg{width:100%;height:100%;overflow:visible}
+  #arrow .body{fill:var(--red);stroke:#fff;stroke-width:6;stroke-linejoin:round;transition:fill .2s}
+  #arrow.ok .body{fill:var(--green)}
+  #arrow.ok{animation:bob 1s ease-in-out infinite}
+  @keyframes bob{0%,100%{translate:0 0}50%{translate:0 -26px}}
+  #hint{position:absolute;left:0;right:0;top:calc(38% + 42% - 10px);text-align:center;font-size:24px;font-weight:800;text-shadow:0 2px 8px #000}
+  #bottom{position:absolute;left:0;right:0;bottom:0;padding:14px 16px calc(env(safe-area-inset-bottom) + 14px);display:flex;gap:10px;background:linear-gradient(#0000,#000b)}
+  #bottom button{flex:1}
+  #bottom button.ghost{background:rgba(255,255,255,.22);color:#fff}
+  #debug{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 100px);font-size:11px;opacity:.7;text-align:right;line-height:1.4}
+  #admin{position:absolute;left:12px;right:12px;bottom:90px;background:#000c;border-radius:14px;padding:12px;display:none;font-size:13px;gap:8px;flex-direction:column}
+  #admin button{font-size:14px;padding:10px}
+  #sim{position:absolute;left:16px;right:16px;bottom:96px;display:none}
+  #sim input{width:100%}
+  #done{position:absolute;inset:0;background:#5f0080e6;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;font-size:28px;font-weight:800;text-align:center;padding:24px}
+</style>
+</head>
+<body>
+<video id="cam" playsinline muted autoplay></video>
+
+<div id="start">
+  <h1>Kurly 창원 물류센터<br>8층 상온 접수처 AR 길안내</h1>
+  <p>카메라로 앞을 비추면<br>가야 할 방향이 화면에 표시됩니다.</p>
+  <button id="go">시작하기</button>
+  <button id="nocam" class="sub">카메라 없이 체험(시뮬레이션)</button>
+</div>
+
+<div id="hud">
+  <div id="top">
+    <div id="stepno"></div>
+    <div id="title"></div>
+    <div id="desc"></div>
+  </div>
+  <div id="debug"></div>
+  <div id="scene"><div id="ground"><div id="arrow">
+    <svg viewBox="0 0 100 140"><path class="body" d="M50 4 L96 62 L68 62 L68 136 L32 136 L32 62 L4 62 Z"/></svg>
+  </div></div></div>
+  <div id="hint"></div>
+  <div id="sim"><input id="simrange" type="range" min="0" max="359" value="0"><div style="text-align:center;font-size:12px">시뮬레이션: 슬라이더로 폰 방향 돌리기</div></div>
+  <div id="admin">
+    <div id="adminInfo"></div>
+    <button id="saveHeading">지금 보는 방향을 이 단계 방향으로 저장</button>
+    <button id="exportBtn" class="ghost">설정값 복사(JSON)</button>
+    <button id="resetBtn" class="ghost">저장값 초기화</button>
+  </div>
+  <div id="bottom">
+    <button id="prev" class="ghost">이전</button>
+    <button id="next">다음 단계</button>
+  </div>
+  <div id="done">도착!<div style="font-size:16px;font-weight:500">'상온 접수처' 문으로 들어가세요</div><button id="again">처음으로</button></div>
+</div>
+
+<script>
+const DEFAULT_STEPS = [
+  {title:"엘리베이터 타기", desc:"1호기 엘리베이터를 타고 8층으로 이동합니다.", heading:0,   hint:"엘리베이터 쪽으로"},
+  {title:"8층 하차 후 왼쪽",  desc:"내려서 복도로 나와 왼쪽으로 이동합니다.",       heading:270, hint:"왼쪽 복도로"},
+  {title:"복도 직진",        desc:"안내 표지판을 따라 복도를 쭉 직진합니다.",      heading:270, hint:"쭉 직진"},
+  {title:"접수처 도착",      desc:"왼쪽에 보이는 '상온 접수처' 문으로 들어갑니다.", heading:180, hint:"왼쪽 문으로 입장"},
+];
+const KEY="kurly-ar-steps-v1";
+let steps = JSON.parse(JSON.stringify(DEFAULT_STEPS));
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&s.length===steps.length) s.forEach((h,i)=>steps[i].heading=h);}catch(e){}
+
+let rawHeading=null, smooth=null, simMode=false;
+const rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI;
+const norm180=a=>((a+540)%360)-180;
+
+function onOrient(e){
+  let h=null;
+  if(typeof e.webkitCompassHeading==="number"){
+    h=e.webkitCompassHeading;
+  }else if(e.alpha!=null && (e.absolute || e.type==="deviceorientationabsolute")){
+    const a=rad(e.alpha), b=rad(e.beta||0), g=rad(e.gamma||0);
+    const rA=-Math.cos(a)*Math.sin(g)-Math.sin(a)*Math.sin(b)*Math.cos(g);
+    const rB=-Math.sin(a)*Math.sin(g)+Math.cos(a)*Math.sin(b)*Math.cos(g);
+    h=(deg(Math.atan2(rA,rB))+360)%360;
+  }
+  if(h!=null) rawHeading=h;
+}
+async function startSensors(){
+  if(typeof DeviceOrientationEvent!=="undefined" && typeof DeviceOrientationEvent.requestPermission==="function"){
+    const r=await DeviceOrientationEvent.requestPermission();
+    if(r!=="granted") throw new Error("방향 센서 권한이 거부되었습니다");
+  }
+  window.addEventListener("deviceorientationabsolute",onOrient,true);
+  window.addEventListener("deviceorientation",onOrient,true);
+}
+async function startCamera(){
+  const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
+  const v=document.getElementById("cam"); v.srcObject=stream; await v.play();
+}
+
+const $=id=>document.getElementById(id);
+let cur=0;
+function render(){
+  const h = simMode ? +$("simrange").value : rawHeading;
+  if(h!=null){
+    if(smooth==null) smooth=h;
+    else{ const d=norm180(h-smooth); smooth=(smooth+d*0.15+360)%360; }
+    const delta=norm180(steps[cur].heading-smooth);
+    $("arrow").style.transform=`rotate(${delta}deg)`;
+    const ok=Math.abs(delta)<18;
+    $("arrow").classList.toggle("ok",ok);
+    $("hint").textContent= ok ? "✓ "+steps[cur].hint
+                         : (delta>0 ? "오른쪽으로 돌아주세요 ▶" : "◀ 왼쪽으로 돌아주세요");
+    $("debug").innerHTML=`방위 ${Math.round(smooth)}°<br>목표 ${steps[cur].heading}°<br>차이 ${Math.round(delta)}°`;
+    $("adminInfo").textContent=`현재 방위 ${Math.round(smooth)}° / 이 단계 저장값 ${steps[cur].heading}°`;
+  }else{
+    $("hint").textContent="방향 센서를 읽는 중… 폰을 8자로 한 번 흔들어 주세요";
+  }
+  requestAnimationFrame(render);
+}
+
+function showStep(){
+  const s=steps[cur];
+  $("stepno").textContent=`${cur+1} / ${steps.length} 단계`;
+  $("title").textContent=s.title; $("desc").textContent=s.desc;
+  $("prev").style.visibility=cur?"visible":"hidden";
+  $("next").textContent= cur===steps.length-1 ? "도착 완료" : "다음 단계";
+  $("done").style.display="none";
+}
+$("next").onclick=()=>{ if(cur<steps.length-1){cur++;showStep();} else $("done").style.display="flex"; };
+$("prev").onclick=()=>{ if(cur>0){cur--;showStep();} };
+$("again").onclick=()=>{cur=0;showStep();};
+
+async function enter(useCam){
+  try{
+    simMode=!useCam;
+    if(useCam){ await startCamera(); await startSensors(); }
+    else { $("sim").style.display="block"; }
+    $("start").style.display="none"; $("hud").style.display="block";
+    showStep(); render();
+    if(useCam && navigator.vibrate) navigator.vibrate(30);
+  }catch(err){
+    alert("시작할 수 없습니다: "+err.message+"\n\n※ 카메라/센서는 HTTPS 주소에서만 동작합니다.");
+  }
+}
+$("go").onclick=()=>enter(true);
+$("nocam").onclick=()=>enter(false);
+
+let pressT; const tt=$("title");
+const openAdmin=()=>{const a=$("admin");a.style.display=a.style.display==="flex"?"none":"flex";};
+tt.addEventListener("pointerdown",()=>pressT=setTimeout(openAdmin,900));
+["pointerup","pointerleave"].forEach(ev=>tt.addEventListener(ev,()=>clearTimeout(pressT)));
+const persist=()=>localStorage.setItem(KEY,JSON.stringify(steps.map(s=>s.heading)));
+$("saveHeading").onclick=()=>{ if(smooth==null) return; steps[cur].heading=Math.round(smooth); persist(); };
+$("exportBtn").onclick=async()=>{
+  const j=JSON.stringify(steps.map(s=>s.heading));
+  try{await navigator.clipboard.writeText(j);alert("복사됨: "+j);}catch(e){prompt("복사하세요",j);}
+};
+$("resetBtn").onclick=()=>{localStorage.removeItem(KEY);steps.forEach((s,i)=>s.heading=DEFAULT_STEPS[i].heading);};
+</script>
+</body>
+</html>
