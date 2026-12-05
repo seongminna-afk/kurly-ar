@@ -150,13 +150,13 @@ $("again").onclick=()=>{cur=0;showStep();};
 async function enter(useCam){
   try{
     simMode=!useCam;
-    if(useCam){ await startCamera(); await startSensors(); }
+    if(useCam){ await startSensors(); await startCamera(); }
     else { $("sim").style.display="block"; }
     $("start").style.display="none"; $("hud").style.display="block";
     showStep(); render();
     if(useCam && navigator.vibrate) navigator.vibrate(30);
   }catch(err){
-    alert("시작할 수 없습니다: "+err.message+"\n\n※ 카메라/센서는 HTTPS 주소에서만 동작합니다.");
+    alert("시작할 수 없습니다.\n원인: "+(err&&(err.name+" / "+err.message))+"\n\n※ 카메라/센서는 HTTPS 주소에서만 동작하며, 권한 창에서 '허용'을 눌러야 합니다.");
   }
 }
 $("go").onclick=()=>enter(true);
