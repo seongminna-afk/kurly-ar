@@ -19,38 +19,46 @@
   .route{display:block;width:100%;text-align:left;margin:0 0 8px;padding:13px 16px;font-size:16px}
   .route small{display:block;font-weight:500;opacity:.7;font-size:12px;margin-top:2px}
   #nocamRow{margin-top:16px;font-size:13px;opacity:.9;display:flex;align-items:center;gap:8px}
-  /* HUD */
-  #hud{position:fixed;inset:0;display:none;z-index:10}
-  #top{position:absolute;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) 16px 16px;background:linear-gradient(#000c,#0000)}
-  #routeName{font-size:12px;opacity:.8}
-  #title{font-size:21px;font-weight:800;margin-top:2px;line-height:1.3}
-  #next{font-size:13px;margin-top:5px;opacity:.85}
-  #exit{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 8px);padding:6px 11px;font-size:13px;border-radius:10px}
+  /* HUD: 위(상태) / 가운데(화살표) / 아래(안내 카드) */
+  #hud{position:fixed;inset:0;display:none;z-index:10;flex-direction:column}
+  #top{flex:none;padding:calc(env(safe-area-inset-top) + 8px) 12px 18px 16px;background:linear-gradient(#000c,#0000);display:flex;align-items:flex-start;gap:8px}
+  #topL{flex:1;min-width:0}
+  #routeName{font-size:13px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #progress{height:4px;background:rgba(255,255,255,.25);border-radius:2px;margin-top:8px;overflow:hidden}
   #progress i{display:block;height:100%;width:0;background:var(--green);transition:width .3s}
-  /* 바닥 화살표 */
-  #scene{position:absolute;left:0;right:0;top:34%;height:44%;perspective:520px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+  #top button{padding:6px 10px;font-size:12px;border-radius:10px;white-space:nowrap}
+  #stage{flex:1;position:relative;min-height:0}
+  #scene{position:absolute;left:0;right:0;top:0;bottom:56px;perspective:520px;display:flex;align-items:center;justify-content:center;pointer-events:none}
   #ground{transform-style:preserve-3d;transform:rotateX(60deg)}
-  #arrow{width:240px;height:230px;transform-origin:50% 92%;transition:transform .08s linear;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+  #arrow{width:200px;height:230px;transform-origin:50% 92%;transition:transform .08s linear;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 6px 14px rgba(0,0,0,.6))}
   #arrow svg{width:100%;height:100%;overflow:visible}
   #arrow .p{fill:var(--red);transition:fill .2s}
   #arrow.ok .p{fill:var(--green)}
   #arrow.ok{animation:bob 1s ease-in-out infinite}
   @keyframes bob{0%,100%{translate:0 0}50%{translate:0 -22px}}
-  @media (prefers-reduced-motion:reduce){#arrow.ok{animation:none}}
-  #badge{position:absolute;left:0;right:0;top:calc(34% - 6px);text-align:center}
+  @media (prefers-reduced-motion:reduce){#arrow.ok,#nextBtn.pulse{animation:none}}
+  #badge{position:absolute;left:0;right:0;top:4px;text-align:center}
   #badge span{display:inline-block;background:var(--purple);border:2px solid #fff;border-radius:999px;padding:6px 16px;font-weight:800;font-size:16px}
-  #hint{position:absolute;left:0;right:0;top:calc(34% + 44%);text-align:center;font-size:22px;font-weight:800;text-shadow:0 2px 8px #000;padding:0 16px}
-  #arrive{position:absolute;left:0;right:0;top:34%;text-align:center;display:none;font-size:34px;font-weight:800;text-shadow:0 2px 10px #000;padding:0 20px}
-  #arrive b{display:block;font-size:64px}
-  /* 방향 맞추기 */
-  #anchor{position:absolute;left:12px;right:12px;bottom:96px;background:#5f0080f2;border:2px solid #fff;border-radius:16px;padding:12px 14px;display:none;gap:10px;flex-direction:column;font-size:14px;line-height:1.45}
+  #hint{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:22px;font-weight:800;text-shadow:0 2px 8px #000;padding:0 16px}
+  #arrive{position:absolute;left:0;right:0;top:0;bottom:0;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;font-size:32px;font-weight:800;text-shadow:0 2px 10px #000;padding:0 20px}
+  #arrive b{font-size:64px}
+  #toast{position:absolute;left:12px;right:12px;bottom:60px;background:#000d;border:1px solid #fff6;border-radius:12px;padding:8px 12px;display:none;align-items:center;gap:10px;font-size:14px}
+  #toast span{flex:1}
+  #toast button{padding:6px 12px;font-size:13px}
+  /* 하단 안내 카드 */
+  #card{flex:none;background:linear-gradient(#000d,#000f);border-radius:22px 22px 0 0;padding:14px 16px calc(env(safe-area-inset-bottom) + 14px);box-shadow:0 -6px 24px #0008}
+  #title{font-size:25px;font-weight:800;line-height:1.35;word-break:keep-all}
+  #next{font-size:14px;margin-top:6px;opacity:.8;line-height:1.4}
+  #anchor{display:none;gap:8px;flex-direction:column;font-size:14px;line-height:1.45;background:#5f0080;border:2px solid #fff;border-radius:14px;padding:10px 12px;margin-bottom:12px}
   #anchor button{padding:10px;font-size:15px}
-  #bottom{position:absolute;left:0;right:0;bottom:0;padding:14px 16px calc(env(safe-area-inset-bottom) + 14px);display:flex;gap:8px;background:linear-gradient(#0000,#000b)}
-  #bottom button{flex:1;padding:13px 8px;font-size:16px}
-  #sim{position:absolute;left:16px;right:16px;bottom:150px;display:none}
+  #bottom{display:flex;gap:8px;margin-top:12px}
+  #bottom button{padding:14px 8px;font-size:16px}
+  #prev,#reanchor{flex:1}
+  #nextBtn{flex:2;font-size:19px}
+  #nextBtn.pulse{animation:pulse 1.2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 #2ecc71aa}50%{box-shadow:0 0 0 10px #2ecc7100}}
+  #sim{position:absolute;left:16px;right:16px;bottom:70px;display:none}
   #sim input{width:100%}
-  #debug{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 118px);font-size:11px;opacity:.6;text-align:right;line-height:1.4}
 </style>
 </head>
 <body>
@@ -70,170 +78,179 @@
 
 <div id="hud">
   <div id="top">
-    <div id="routeName"></div>
-    <div id="title"></div>
-    <div id="next"></div>
-    <div id="progress"><i></i></div>
+    <div id="topL">
+      <div id="routeName"></div>
+      <div id="progress"><i></i></div>
+    </div>
+    <button id="autoBtn" class="ghost">자동 넘김 켜짐</button>
+    <button id="exit" class="ghost">경로 선택</button>
   </div>
-  <button id="exit" class="ghost">경로 선택</button>
-  <div id="debug"></div>
-  <div id="scene"><div id="ground"><div id="arrow">
-    <svg viewBox="-60 0 320 280">
-      <rect class="p" x="82" y="150" width="36" height="124" rx="8"/>
-      <g id="head" transform="rotate(0 100 150)">
+
+  <div id="stage">
+    <div id="scene"><div id="ground"><div id="arrow">
+      <svg viewBox="-60 0 320 280">
+        <rect class="p" x="82" y="150" width="36" height="124" rx="8"/>
         <rect class="p" x="82" y="70" width="36" height="88"/>
         <polygon class="p" points="48,80 152,80 100,8"/>
-      </g>
-      <circle class="p" cx="100" cy="150" r="18"/>
-    </svg>
-  </div></div></div>
-  <div id="badge"></div>
-  <div id="hint"></div>
-  <div id="arrive"></div>
-  <div id="sim"><input id="simrange" type="range" min="0" max="359" value="0"><div style="text-align:center;font-size:12px">시뮬레이션: 슬라이더로 폰이 보는 방향을 돌려 보세요</div></div>
-  <div id="anchor">
-    <div id="anchorText"></div>
-    <button id="anchorBtn">📍 지금 보는 방향을 사진 속 정면으로 설정</button>
+        <circle class="p" cx="100" cy="150" r="18"/>
+      </svg>
+    </div></div></div>
+    <div id="badge"></div>
+    <div id="hint"></div>
+    <div id="arrive"></div>
+    <div id="toast"><span id="toastText"></span><button id="undo" class="ghost">되돌리기</button></div>
+    <div id="sim"><input id="simrange" type="range" min="0" max="359" value="0"><div style="text-align:center;font-size:12px">시뮬레이션: 슬라이더로 폰이 보는 방향을 돌려 보세요</div></div>
   </div>
-  <div id="bottom">
-    <button id="prev" class="ghost">이전</button>
-    <button id="reanchor" class="ghost">방향 맞추기</button>
-    <button id="nextBtn">다음</button>
+
+  <div id="card">
+    <div id="anchor">
+      <div id="anchorText"></div>
+      <button id="anchorBtn">📍 지금 보는 방향을 기준으로 설정</button>
+    </div>
+    <div id="title"></div>
+    <div id="next"></div>
+    <div id="bottom">
+      <button id="prev" class="ghost">◀ 이전</button>
+      <button id="reanchor" class="ghost">방향 맞추기</button>
+      <button id="nextBtn">다음 ▶</button>
+    </div>
   </div>
 </div>
 
 <script>
 /* ──────────────────────────────────────────────────────────
-   경로 데이터 (K팀 '오시는 길' 사이트의 사진 안내를 단계별로 옮긴 것)
-   각 단계 = [안내문, bend, chain, kind]
-     bend  : 사진 속 빨간 화살표가 '앞으로 간 뒤 꺾이는 각도' (왼쪽 -, 오른쪽 +)
-     chain : 이 단계가 끝난 뒤 다음 단계 사진이 바라보는 방향의 변화량
+   경로 데이터
+   각 단계 = [안내문, go, chain, kind, n]
+     go    : 이 지점에서 '지금 바로 가야 할 방향' (화살표). 기준(정면) 대비 각도, 왼쪽 -, 오른쪽 +
+     chain : 이 지점을 지난 뒤, 다음 지점의 정면이 이 지점의 정면에서 얼마나 돌아가는지
      kind  : w 걷기 / d 문 / e 엘리베이터 / s 계단 / i 안내(화살표 없음) / a 도착
-   각 단계의 '정면' = 그 사진을 찍은 방향. 사용자가 '방향 맞추기'로 맞춰 주면 그 값을 기준으로 이어서 계산합니다.
+     n     : (선택) 이 구간에서 걷는 걸음 수 추정치. 자동 넘김에 사용
+   '정면' = 사용자가 '방향 맞추기'를 누른 순간 폰이 바라보던 방향(사진 속 정면)
    ────────────────────────────────────────────────────────── */
 const L=-90, R=90;
-const w=(t,b)=>[t,b,b,'w'], d=(t,b=0,c=0)=>[t,b,c,'d'], e=(t,b=0,c=0)=>[t,b,c,'e'], s=(t,b=0,c=0)=>[t,b,c,'s'],
+const x=(t,go,chain,kind,n)=>[t,go,chain,kind,n];
+const w=(t,b,n)=>[t,b,b,'w',n], d=(t,b=0,c=0,n)=>[t,b,c,'d',n], e=(t,b=0,c=0)=>[t,b,c,'e'], s=(t,b=0,c=0)=>[t,b,c,'s'],
       inf=t=>[t,0,0,'i'], arr=t=>[t,0,0,'a'];
 
 /* 영상(상온→냉동, 엘리베이터 내린 후, 냉동→냉장)을 보고 만든 구간 */
 const SANGON_TO_FROZEN=[
-  d("상온 접수처에서 문 왼쪽으로 돌아서 나가세요.",L,L),
-  d("앞에 있는 유리문으로 나가세요.",45,45),
-  w("건물 끝까지 직진해주세요. (흰 선을 따라 약 1분 30초)",0),
-  w("건물 끝에서 오른쪽으로 이동해주세요.",R),
-  d("계단 위 앞에 있는 문으로 들어가세요.",0,0),
+  d("접수처 오른쪽 위의 출입문으로 나가서, 문 왼쪽으로 돌아 이동하세요.",45,-45,6),
+  d("앞에 있는 유리문으로 나가세요.",45,0,8),
+  x("건물 끝까지 직진해주세요. (흰 선을 따라 약 1분 30초)",0,0,'w',110),
+  w("건물 끝에서 오른쪽으로 이동해주세요.",R,6),
+  d("계단 위 앞에 있는 문으로 들어가세요.",0,0,8),
   e("엘리베이터로 1층 이동!",0,0),
-  w("엘리베이터에서 내려서 왼쪽으로 이동하세요.",L),
-  w("안쪽으로 들어오세요.",R),
-  w("게이트 안쪽으로 들어오세요.",L),
-  w("안쪽으로 직진해서 끝까지 들어오세요. (약 30초)",0),
-  w("왼쪽으로 들어오세요.",L),
-  w("오른쪽으로 들어오세요.",R),
-  w("직진해서 끝까지 들어오세요.",0),
+  w("엘리베이터에서 내려서 왼쪽으로 이동하세요.",L,5),
+  w("안쪽으로 들어오세요.",R,5),
+  w("게이트 안쪽으로 들어오세요.",L,5),
+  x("안쪽으로 직진해서 끝까지 들어오세요. (약 30초)",0,0,'w',45),
+  w("왼쪽으로 들어오세요.",L,5),
+  w("오른쪽으로 들어오세요.",R,5),
+  x("직진해서 끝까지 들어오세요.",0,0,'w',30),
   inf("냉동/허브 접수처 도착. 안전화를 착용하고 개인신발을 보관해 주세요.")
 ];
 const FROZEN_TO_COLD=[
-  w("냉동 접수처에서 안쪽 게이트 방향으로 직진하세요.",0),
-  d("게이트(회전문)를 지나 안쪽 문으로 들어가세요.",0,0),
-  w("문을 지나면 왼쪽으로 돌아 계단 쪽으로 가세요.",L),
+  x("냉동 접수처에서 안쪽 게이트 방향으로 직진하세요.",0,0,'w',14),
+  d("게이트(회전문)를 지나 안쪽 문으로 들어가세요.",0,0,6),
+  w("문을 지나면 왼쪽으로 돌아 계단 쪽으로 가세요.",L,4),
   s("계단으로 2층까지 올라가세요. (중간에 한 번 크게 돌아 올라갑니다, 약 25초)",0,-180),
-  d("2층 문으로 들어가세요.",0,0),
+  d("2층 문으로 들어가세요.",0,0,6),
   arr("접수처 도착! 오느라 고생하셨습니다 :)")
 ];
 
-const GATE=[ w("정문에서 왼쪽으로 들어오세요.",L), w("횡단보도에서 보행자통로로 들어오세요.",R), w("보행자통로에서 직진 후 왼쪽으로 돌아주세요.",L) ];
+const GATE=[ w("정문에서 왼쪽으로 들어오세요.",L,6), w("횡단보도에서 보행자통로로 들어오세요.",R,6), x("보행자통로에서 직진 후 왼쪽으로 돌아주세요.",0,L,'w',25) ];
 
 const ROUTES=[
  {grp:"C", name:"8층 상온 접수처", sub:"1호기 엘리베이터 → 8층 상온 접수처", start:"1호기 엘리베이터 문을 정면으로 바라보고 서세요.",
   steps:[
     e("1호기 엘리베이터를 타고 8층으로 이동합니다.",0,0),
-    w("8층에서 내린 후 복도로 나와 왼쪽으로 이동합니다.",L),
-    w("안내 표지판을 따라 복도를 쭉 직진합니다.",0),
-    d("왼쪽에 보이는 '상온 접수처' 문으로 들어갑니다.",L,L),
+    w("8층에서 내린 후 복도로 나와 왼쪽으로 이동합니다.",L,5),
+    x("안내 표지판을 따라 복도를 쭉 직진합니다.",0,0,'w',30),
+    d("왼쪽에 보이는 '상온 접수처' 문으로 들어갑니다.",L,L,5),
     arr("상온 접수처 도착!") ]},
  {grp:"A", name:"상온센터 접수처", sub:"정문 → 3층 상온 접수처", start:"정문(Kurly 로고가 있는 건물)을 정면으로 바라보고 서세요.",
   steps:[ ...GATE,
-    w("양쪽 보행자 통로를 따라 직진하세요.",0),
-    w("중앙통로 끝에서 왼쪽으로 돌면 출입구가 보입니다.",L),
+    x("양쪽 보행자 통로를 따라 직진하세요.",0,0,'w',60),
+    w("중앙통로 끝에서 왼쪽으로 돌면 출입구가 보입니다.",L,6),
     e("이 출입구로 들어와 엘리베이터로 3층에 올라오세요.",0,0),
-    w("엘리베이터에서 내린 후 왼쪽으로 가주세요.",L),
-    d("왼쪽에 위치한 상온 인원체크 구역으로 들어가주세요.",L,L),
+    w("엘리베이터에서 내린 후 왼쪽으로 가주세요.",L,5),
+    d("왼쪽에 위치한 상온 인원체크 구역으로 들어가주세요.",L,L,5),
     arr("K팀 상온 접수처로 와 주세요!") ]},
  {grp:"A", name:"냉장센터 접수처", sub:"정문 → 2층 냉장 접수처", start:"정문(Kurly 로고가 있는 건물)을 정면으로 바라보고 서세요.",
   steps:[ ...GATE,
-    d("문 안쪽으로 들어오세요.",R,R),
-    w("안쪽으로 들어오세요. (엘리베이터·계단이 보이는 로비)",R),
-    w("게이트 안쪽으로 들어오세요.",L),
-    w("안쪽으로 직진해서 끝까지 들어오세요.",0),
-    w("왼쪽으로 들어오세요.",L),
-    w("오른쪽으로 들어오세요.",R),
-    w("직진해서 끝까지 들어오세요.",0),
+    d("문 안쪽으로 들어오세요.",R,R,6),
+    w("안쪽으로 들어오세요. (엘리베이터·계단이 보이는 로비)",R,5),
+    w("게이트 안쪽으로 들어오세요.",L,5),
+    x("안쪽으로 직진해서 끝까지 들어오세요.",0,0,'w',45),
+    w("왼쪽으로 들어오세요.",L,5),
+    w("오른쪽으로 들어오세요.",R,5),
+    x("직진해서 끝까지 들어오세요.",0,0,'w',30),
     inf("안전화 착용해주시고, 개인신발 보관해주세요."),
-    w("안전화 신으셨으면 왼쪽으로 오세요.",L),
+    w("안전화 신으셨으면 왼쪽으로 오세요.",L,5),
     s("계단으로 2층 올라오세요.",45,0),
-    d("2층으로 안쪽으로 들어오세요.",L,L),
-    w("안쪽으로 들어오세요.",R),
+    d("2층으로 안쪽으로 들어오세요.",L,L,5),
+    w("안쪽으로 들어오세요.",R,5),
     arr("접수처 도착! 오느라 고생하셨습니다 :)") ]},
  {grp:"A", name:"냉동/허브센터 접수처", sub:"정문 → 1층 냉동/허브 접수처", start:"정문(Kurly 로고가 있는 건물)을 정면으로 바라보고 서세요.",
   steps:[ ...GATE,
-    d("문 안쪽으로 들어오세요.",R,R),
-    w("안쪽으로 들어오세요. (엘리베이터·계단이 보이는 로비)",R),
-    w("게이트 안쪽으로 들어오세요.",L),
-    w("안쪽으로 직진해서 끝까지 들어오세요.",0),
-    w("왼쪽으로 들어오세요.",L),
-    w("오른쪽으로 들어오세요.",R),
-    w("직진해서 끝까지 들어오세요.",0),
+    d("문 안쪽으로 들어오세요.",R,R,6),
+    w("안쪽으로 들어오세요. (엘리베이터·계단이 보이는 로비)",R,5),
+    w("게이트 안쪽으로 들어오세요.",L,5),
+    x("안쪽으로 직진해서 끝까지 들어오세요.",0,0,'w',45),
+    w("왼쪽으로 들어오세요.",L,5),
+    w("오른쪽으로 들어오세요.",R,5),
+    x("직진해서 끝까지 들어오세요.",0,0,'w',30),
     inf("안전화 착용해주시고, 개인신발 보관해주세요."),
     arr("① 10시조/허브 접수처는 바로 뒤에 있습니다."),
     arr("② 08시조/냉동 접수처는 더 뒤에 있습니다.") ]},
  {grp:"A", name:"입고 및 재고관리 접수처", sub:"정문 → 1층 접수처 (08시조·10시조)", start:"정문(Kurly 로고가 있는 건물)을 정면으로 바라보고 서세요.",
   steps:[ ...GATE,
-    d("문 안쪽으로 들어오세요.",R,R),
-    w("안쪽으로 들어오세요. (엘리베이터·계단이 보이는 로비)",R),
-    w("게이트 안쪽으로 들어오세요.",L),
-    w("왼쪽으로 들어오세요.",L),
-    w("오른쪽으로 들어오세요.",R),
+    d("문 안쪽으로 들어오세요.",R,R,6),
+    w("안쪽으로 들어오세요. (엘리베이터·계단이 보이는 로비)",R,5),
+    w("게이트 안쪽으로 들어오세요.",L,5),
+    w("왼쪽으로 들어오세요.",L,5),
+    w("오른쪽으로 들어오세요.",R,5),
     inf("① 10시조/허브 접수처는 바로 뒤에 있습니다. (08시조는 계속 안쪽으로)"),
-    w("안쪽으로 직진해서 끝까지 들어오세요.",0),
-    w("직진해서 끝까지 들어오세요.",0),
+    x("안쪽으로 직진해서 끝까지 들어오세요.",0,0,'w',45),
+    x("직진해서 끝까지 들어오세요.",0,0,'w',30),
     inf("안전화 착용해주시고, 개인신발 보관해주세요."),
     arr("② 08시조/냉동 접수처는 더 뒤에 있습니다.") ]},
  {grp:"B", name:"냉장 → 상온", sub:"냉장 접수처에서 상온 접수처로", start:"냉장 접수처(책상 쪽)를 정면으로 바라보고 서세요.",
   steps:[
-    w("냉장 접수처에서 문 왼쪽으로 이동하세요.",L),
-    d("오른쪽 문 밖으로 이동하세요.",R,R),
+    w("냉장 접수처에서 문 왼쪽으로 이동하세요.",L,6),
+    d("오른쪽 문 밖으로 이동하세요.",R,R,5),
     s("계단으로 1층 내려가세요.",0,0),
-    w("1층에서 문으로 들어가 왼쪽으로 이동하세요.",L),
-    w("오른쪽으로 이동하세요.",R),
-    w("복도 끝까지 직진하세요.",0),
-    w("끝까지 직진해주세요.",0),
-    w("왼쪽으로 이동해주세요.",L),
-    w("오른쪽으로 이동해주세요.",R),
-    w("끝까지 직진해주세요.",0),
-    w("오른쪽으로 이동해주세요.",R),
-    w("왼쪽으로 이동해주세요.",L),
+    w("1층에서 문으로 들어가 왼쪽으로 이동하세요.",L,5),
+    w("오른쪽으로 이동하세요.",R,5),
+    x("복도 끝까지 직진하세요.",0,0,'w',20),
+    x("끝까지 직진해주세요.",0,0,'w',30),
+    w("왼쪽으로 이동해주세요.",L,5),
+    w("오른쪽으로 이동해주세요.",R,5),
+    x("끝까지 직진해주세요.",0,0,'w',30),
+    w("오른쪽으로 이동해주세요.",R,5),
+    w("왼쪽으로 이동해주세요.",L,5),
     e("오른쪽으로 이동 후 엘리베이터로 3층 이동!",R,0),
-    d("3층 내려서 앞에 있는 문으로 나가세요.",0,0),
-    w("건물 끝까지 직진해주세요.",0),
-    d("문으로 들어가주세요.",-45,0),
-    w("왼쪽으로 이동해주세요.",L),
-    d("접수처 입구로 들어가주세요.",-45,0),
+    d("3층 내려서 앞에 있는 문으로 나가세요.",0,0,5),
+    x("건물 끝까지 직진해주세요.",0,0,'w',110),
+    d("문으로 들어가주세요.",-45,0,5),
+    w("왼쪽으로 이동해주세요.",L,5),
+    d("접수처 입구로 들어가주세요.",-45,0,5),
     arr("접수처 도착! 오느라 고생하셨습니다 :)") ]},
  {grp:"B", name:"냉동/허브 → 상온", sub:"냉동/허브 접수처에서 상온 접수처로", start:"냉동 접수처(책상 쪽)를 정면으로 바라보고 서세요.",
   steps:[
-    w("냉동 접수처에서 왼쪽으로 이동하세요.",L),
-    w("끝까지 직진해주세요.",0),
-    w("왼쪽으로 이동해주세요.",L),
-    w("오른쪽으로 이동해주세요.",R),
-    w("끝까지 직진해주세요.",0),
-    w("오른쪽으로 이동해주세요.",R),
-    w("왼쪽으로 이동해주세요.",L),
+    w("냉동 접수처에서 왼쪽으로 이동하세요.",L,6),
+    x("끝까지 직진해주세요.",0,0,'w',30),
+    w("왼쪽으로 이동해주세요.",L,5),
+    w("오른쪽으로 이동해주세요.",R,5),
+    x("끝까지 직진해주세요.",0,0,'w',30),
+    w("오른쪽으로 이동해주세요.",R,5),
+    w("왼쪽으로 이동해주세요.",L,5),
     e("오른쪽으로 이동 후 엘리베이터로 3층 이동!",R,0),
-    d("3층 내려서 앞에 있는 문으로 나가세요.",0,0),
-    w("건물 끝까지 직진해주세요.",0),
-    d("문으로 들어가주세요.",-45,0),
-    w("왼쪽으로 이동해주세요.",L),
-    d("접수처 입구로 들어가주세요.",-45,0),
+    d("3층 내려서 앞에 있는 문으로 나가세요.",0,0,5),
+    x("건물 끝까지 직진해주세요.",0,0,'w',110),
+    d("문으로 들어가주세요.",-45,0,5),
+    w("왼쪽으로 이동해주세요.",L,5),
+    d("접수처 입구로 들어가주세요.",-45,0,5),
     arr("접수처 도착! 오느라 고생하셨습니다 :)") ]},
  {grp:"B", name:"상온 → 냉동/허브", sub:"상온 접수처 → 냉동/허브 접수처 (영상 기준)", start:"상온 접수처(책상 쪽)를 정면으로 바라보고 서세요.",
   steps:[ ...SANGON_TO_FROZEN,
@@ -250,9 +267,10 @@ const ROUTES=[
 /* ───────── 상태 ───────── */
 const $=id=>document.getElementById(id);
 const norm180=a=>((a%360+540)%360)-180;
-const rad=x=>x*Math.PI/180, deg=x=>x*180/Math.PI;
+const rad=v=>v*Math.PI/180, deg=v=>v*180/Math.PI;
 const KIND_BADGE={d:"🚪 문",e:"🛗 엘리베이터",s:"🪜 계단"};
-let route=null, cur=0, anchors=[], rawHeading=null, smooth=null, simMode=false, loop=false;
+let route=null, cur=0, anchors=[], rawHeading=null, smooth=null, simMode=false, loop=false, started=false;
+let autoOn=true, stepCount=0, lastStepT=0, gLP=9.8, enterSteps=0, enterT=0, holdT=0;
 
 /* 경로 목록 */
 ROUTES.forEach((r,i)=>{
@@ -262,7 +280,7 @@ ROUTES.forEach((r,i)=>{
   $("list"+r.grp).appendChild(b);
 });
 
-/* ───────── 방향 센서 ───────── */
+/* ───────── 센서: 방향(나침반) + 걸음 ───────── */
 function onOrient(e){
   let h=null;
   if(typeof e.webkitCompassHeading==="number") h=e.webkitCompassHeading;            // iOS
@@ -274,14 +292,29 @@ function onOrient(e){
   }
   if(h!=null) rawHeading=h;
 }
+function onMotion(e){                      // 간단한 걸음 수 추정
+  let m;
+  const a=e.acceleration;
+  if(a && a.x!=null) m=Math.hypot(a.x,a.y,a.z);
+  else{
+    const g=e.accelerationIncludingGravity; if(!g) return;
+    const mm=Math.hypot(g.x||0,g.y||0,g.z||0); gLP=gLP*0.92+mm*0.08; m=Math.abs(mm-gLP);
+  }
+  const t=performance.now();
+  if(m>1.3 && t-lastStepT>330){ stepCount++; lastStepT=t; }
+}
 async function startSensors(){
   // iOS: 버튼을 누른 직후 가장 먼저 호출해야 합니다
   if(typeof DeviceOrientationEvent!=="undefined" && typeof DeviceOrientationEvent.requestPermission==="function"){
     const r=await DeviceOrientationEvent.requestPermission();
     if(r!=="granted") throw new Error("모션 센서 권한이 거부되었습니다");
   }
+  if(typeof DeviceMotionEvent!=="undefined" && typeof DeviceMotionEvent.requestPermission==="function"){
+    try{ await DeviceMotionEvent.requestPermission(); }catch(_){}
+  }
   window.addEventListener("deviceorientationabsolute",onOrient,true);
   window.addEventListener("deviceorientation",onOrient,true);
+  window.addEventListener("devicemotion",onMotion,true);
 }
 async function startCamera(){
   const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
@@ -289,7 +322,7 @@ async function startCamera(){
 }
 
 /* ───────── 방향 계산 ───────── */
-// 단계 i 사진이 바라보는 방향(나침반 방위). 맞춰 둔 값이 있으면 그것, 없으면 앞 단계에서 이어서 계산
+// 단계 i의 정면(나침반 방위). 맞춰 둔 값이 있으면 그것, 없으면 앞 단계에서 이어서 계산
 function stepHeading(i){
   for(let k=i;k>=0;k--){
     if(anchors[k]!=null){
@@ -304,30 +337,59 @@ const needsAnchor=i=> i===0 || (i>0 && "esi".includes(route.steps[i-1][3]));
 
 /* ───────── 화면 ───────── */
 function showStep(){
-  const st=route.steps[cur], n=route.steps.length;
+  const st=route.steps[cur], n=route.steps.length, k=st[3];
   $("routeName").textContent=route.name+"  ·  "+(cur+1)+" / "+n;
   $("title").textContent=st[0];
-  $("next").textContent= cur<n-1 ? "다음: "+route.steps[cur+1][0] : "마지막 단계입니다";
+  $("next").textContent= cur<n-1 ? "다음 ▶ "+route.steps[cur+1][0] : "마지막 단계입니다";
   $("progress").firstElementChild.style.width=((cur+1)/n*100)+"%";
   $("prev").style.visibility=cur?"visible":"hidden";
-  $("nextBtn").textContent= cur===n-1 ? "처음으로" : "다음";
-  const isArrive = st[3]==="a" || st[3]==="i";
+  $("nextBtn").textContent= cur===n-1 ? "처음으로" : ("esi".includes(k) ? "도착했어요 ▶" : "다음 ▶");
+  $("nextBtn").classList.toggle("pulse","esi".includes(k));
+  const isArrive = k==="a" || k==="i";
   $("scene").style.display = isArrive ? "none":"flex";
   $("badge").style.display = isArrive ? "none":"block";
   $("hint").style.display  = isArrive ? "none":"block";
   const ar=$("arrive");
-  ar.style.display=isArrive?"block":"none";
-  ar.innerHTML = st[3]==="a" ? "<b>🎉</b>도착!" : "<b>👟</b>안내";
-  $("badge").innerHTML = KIND_BADGE[st[3]] ? `<span>${KIND_BADGE[st[3]]}${st[3]==="s"?(/내려/.test(st[0])?" 내려가기":" 올라가기"):""}</span>` : "";
-  $("head").setAttribute("transform",`rotate(${st[1]} 100 150)`);
-  // 방향 맞추기 안내
+  ar.style.display=isArrive?"flex":"none";
+  ar.innerHTML = k==="a" ? "<b>🎉</b>도착!" : "<b>👟</b>안내";
+  $("badge").innerHTML = KIND_BADGE[k] ? `<span>${KIND_BADGE[k]}${k==="s"?(/내려/.test(st[0])?" 내려가기":" 올라가기"):""}</span>` : "";
   const box=$("anchor");
-  if(anchors[cur]==null && !isArrive && (needsAnchor(cur))){
+  if(anchors[cur]==null && !isArrive && needsAnchor(cur)){
     $("anchorText").textContent = cur===0
       ? "먼저 방향을 한 번 맞춰요. "+route.start+" 그 상태로 아래 버튼을 눌러 주세요."
       : ({e:"엘리베이터에서",s:"계단에서",i:"접수처 안에서 움직이는 동안"})[route.steps[cur-1][3]]+" 방향이 바뀌었을 수 있어요. 안내문대로 앞(진행 방향)을 바라보고 아래 버튼을 눌러 주세요.";
     box.style.display="flex";
   }else box.style.display="none";
+  enterSteps=stepCount; enterT=performance.now(); holdT=0;
+}
+
+let toastT=null;
+function toast(msg,undo){
+  $("toastText").textContent=msg; $("undo").style.display=undo?"block":"none";
+  $("toast").style.display="flex"; clearTimeout(toastT); toastT=setTimeout(()=>$("toast").style.display="none",4500);
+}
+function advance(byAuto){
+  if(cur>=route.steps.length-1) return;
+  cur++; showStep();
+  if(byAuto){ if(navigator.vibrate) navigator.vibrate(60); toast("✓ 다음 안내로 넘어갔어요",true); }
+}
+$("undo").onclick=()=>{ if(cur>0){cur--; showStep(); $("toast").style.display="none";} };
+
+/* 자동 넘김: 걸음 수 + 방향 변화로 '이 지점을 지났는지' 추정 */
+function checkAuto(){
+  if(!autoOn || simMode) return;
+  const st=route.steps[cur], k=st[3], now=performance.now();
+  if(!"wd".includes(k) || cur>=route.steps.length-1) return;
+  if(now-enterT<2500) return;
+  const turn=Math.abs(st[2])>=45;
+  const need=Math.max(3,Math.round((st[4]!=null?st[4]:(turn?4:25))*0.8));
+  if(stepCount-enterSteps<need) return;
+  if(turn){
+    const H1=stepHeading(cur+1);
+    if(H1==null||smooth==null) return;
+    if(Math.abs(norm180(smooth-H1))<22){ if(!holdT) holdT=now; else if(now-holdT>800) advance(true); }
+    else holdT=0;
+  }else advance(true);
 }
 
 function render(){
@@ -336,17 +398,17 @@ function render(){
     if(smooth==null) smooth=h; else smooth=(smooth+norm180(h-smooth)*0.15+360)%360;
     const H=stepHeading(cur), st=route.steps[cur];
     if(H!=null && st[3]!=="a" && st[3]!=="i"){
-      const delta=norm180(H-smooth);                 // 사진 속 정면 방향이 지금 내 정면에서 얼마나 벗어났는지
+      const delta=norm180(H+st[1]-smooth);          // 가야 할 방향이 지금 내 정면에서 얼마나 벗어났는지
       $("arrow").style.transform=`rotate(${delta}deg)`;
       const ok=Math.abs(delta)<20;
       $("arrow").classList.toggle("ok",ok);
-      $("hint").textContent= ok ? "✓ 화살표를 따라 이동하세요"
+      $("hint").textContent= ok ? "✓ 화살표 방향으로 이동하세요"
                                 : (delta>0 ? "오른쪽으로 돌아주세요 ▶" : "◀ 왼쪽으로 돌아주세요");
-      $("debug").innerHTML=`내 방위 ${Math.round(smooth)}°<br>정면 ${Math.round(H)}°`;
     }else if(H==null){
       $("hint").textContent="먼저 '방향 맞추기'를 눌러 주세요";
       $("arrow").style.transform="rotate(0deg)";
     }
+    checkAuto();
   }else{
     $("hint").textContent="방향 센서를 읽는 중… 폰을 8자로 한 번 흔들어 주세요";
   }
@@ -361,11 +423,11 @@ function anchorNow(){
 }
 $("anchorBtn").onclick=anchorNow;
 $("reanchor").onclick=anchorNow;
-$("nextBtn").onclick=()=>{ if(cur<route.steps.length-1){cur++;showStep();} else {cur=0;showStep();} };
+$("nextBtn").onclick=()=>{ if(cur<route.steps.length-1){advance(false);} else {cur=0;showStep();} };
 $("prev").onclick=()=>{ if(cur>0){cur--;showStep();} };
 $("exit").onclick=()=>{ $("hud").style.display="none"; $("start").style.display="block"; };
+$("autoBtn").onclick=()=>{ autoOn=!autoOn; $("autoBtn").textContent=autoOn?"자동 넘김 켜짐":"자동 넘김 꺼짐"; toast(autoOn?"걸음과 방향으로 자동으로 넘어갑니다":"자동 넘김을 껐어요. '다음' 버튼으로 넘겨 주세요",false); };
 
-let started=false;
 async function enter(i){
   route=ROUTES[i]; cur=0; anchors=new Array(route.steps.length).fill(null);
   const sim=$("nocam").checked;
@@ -376,7 +438,7 @@ async function enter(i){
       started=true;
     }
     $("sim").style.display=simMode?"block":"none";
-    $("start").style.display="none"; $("hud").style.display="block";
+    $("start").style.display="none"; $("hud").style.display="flex";
     showStep();
     if(!loop){loop=true; render();}
   }catch(err){
